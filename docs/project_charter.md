@@ -1,21 +1,21 @@
-# Project Charter — EducaDig ESG (Consolidação Final)
+# Project Charter — EducaDig ESG
 
-## 1. Problema de Negócio e Alinhamento ESG / ODS
-Organizações do terceiro setor, gestores públicos e áreas de sustentabilidade corporativa enfrentam dificuldades para acompanhar, de forma estruturada e contínua, o volume de notícias e indicadores sobre **Educação de Qualidade e Inclusão Digital (ODS 4 da Agenda 2030)**.
+## 1. Visão Geral e Problema de Negócio
+Organizações do terceiro setor, gestores públicos e equipes de sustentabilidade corporativa (ESG) enfrentam dificuldade para acompanhar, de forma contínua e estruturada, a situação de conectividade, infraestrutura digital e inclusão escolar na educação básica. As informações costumam ficar dispersas em portais de notícias, relatórios setoriais e bases territoriais públicas, o que atrasa a identificação de demandas urgentes e de iniciativas bem-sucedidas.
 
-O **EducaDig ESG** resolve esse problema entregando uma plataforma local de Ciência de Dados Aplicada que automatiza a coleta de notícias do setor social, extrai padrões temáticos e utiliza Processamento de Linguagem Natural (NLP) para classificar o tom editorial e apoiar consultas analíticas.
+O **EducaDig ESG** aborda esse problema por meio de uma aplicação *data-driven* local e multipágina que integra coleta automatizada de notícias via Selenium, consulta de dados territoriais oficiais via API do IBGE, mineração de texto, classificação de polaridade com modelo local (`pysentimiento/bertweet-pt-sentiment`), busca semântica via TF-IDF e um assistente conversacional apoiado por LLM generativo via Groq (`llama-3.1-8b-instant`).
 
-## 2. Arquitetura da Solução e Ciclo de Ciência de Dados
-A solução foi desenhada seguindo o framework **TDSP (Team Data Science Process)**, cobrindo o ciclo ponta a ponta:
+## 2. Alinhamento com ESG e Agenda 2030 (ODS 4)
+* **ODS 4 (Educação de Qualidade):** Apoia o monitoramento de temas ligados à inclusão digital, infraestrutura escolar, equidade no acesso e políticas educacionais.
+* **Pilar Social (S):** Ajuda a identificar lacunas educacionais e iniciativas relevantes para orientar ações sociais, parcerias e investimentos direcionados.
+* **Pilar de Governança (G):** Promove rastreabilidade por meio de schemas `Pydantic`, persistência estruturada em arquivos CSV, tratamento explícito de erros HTTP (`400`, `404`, `422`, `500`, `503`) e testes automatizados com `pytest`.
 
-* **Coleta & Engenharia de Dados:** Extração automatizada com Selenium e armazenamento estruturado em CSV com caminhos independentes de diretório (`pathlib`).
-* **Análise Exploratória & Visualização:** Dashboard multipágina em Streamlit (`st.navigation`) exibindo panorama territorial, gestão dos dados coletados e nuvem de palavras filtrada.
-* **Modelagem & Inteligência Artificial Local:** Integração do modelo `pysentimiento/bertweet-pt-sentiment` (Hugging Face) via FastAPI, rodando 100% em CPU local, com contratos validados por `Pydantic` e tratamento robusto de exceções HTTP (`400`, `404`, `422`, `500`, `503`).
-* **Solução Conversacional (Memória de Sessão):** Implementação de um Consultor ESG (`POST /chat_esg` + `st.session_state`) que mantém o histórico de interações do usuário e cruza perguntas em linguagem natural com as notícias reais da base de dados.
+## 3. Escopo e Entregáveis
+* **Coleta e Persistência:** Raspagem de notícias sobre o tema na base bruta (`data/raw/noticias_esg.csv`), cadastro via `POST /noticias` e leitura via `GET /noticias`.
+* **Processamento e IA:** Classificação individual (`POST /processar_texto`) e em lote (`POST /processar_lote`) gerando `data/processed/noticias_classificadas.csv`, além de consulta conversacional (`POST /chat_esg`) combinando recuperação TF-IDF, histórico da sessão e prompt estruturado para a Groq API.
+* **Interface e Documentação:** Dashboard multipágina em Streamlit (`st.navigation`), orquestração com `Procfile`, `requirements.txt` em UTF-8 e artefatos metodológicos em `docs/`.
 
-## 3. Benefícios e Impacto para Tomada de Decisão
-* **Soberania e Baixo Custo Computacional:** Execução integralmente local (~440 MB), sem custos de APIs externas ou envio de dados sensíveis para terceiros.
-* **Agilidade Analítica:** Reduz o tempo de leitura manual de portais de notícias, destacando imediatamente avanços (`POS`), fatos descritivos (`NEU`) e pontos de alerta (`NEG`) ligados à educação.
-
-## 4. Declaração de Uso de Inteligência Artificial
-Em conformidade com as diretrizes de integridade acadêmica da disciplina, registra-se que ferramentas de IA generativa (**Google Gemini**) foram utilizadas como suporte técnico para pesquisa de modelos leves na Hugging Face, estruturação dos endpoints FastAPI/Pydantic, integração da memória conversacional no Streamlit e revisão da documentação do TDSP. Todo o código e os artefatos foram adaptados, executados e validados localmente pelo autor.
+## 4. Metas e Métricas de Sucesso
+* **Cobertura de dados:** Manter base inicial coletada e enriquecida disponível no repositório para execução imediata na correção local.
+* **Latência e estabilidade:** Carregar o modelo de polaridade uma única vez no ciclo de vida (`lifespan`) da API FastAPI e responder requisições dentro de prazos compatíveis com uso interativo.
+* **Replicabilidade:** Permitir a execução local completa a partir do `README.md` e do `requirements.txt` sem caminhos absolutos fixos da máquina de desenvolvimento.

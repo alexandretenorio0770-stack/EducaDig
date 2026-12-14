@@ -1,21 +1,15 @@
-# Data Summary Report — Projeto EducaDig ESG
+# Data Summary Report — EducaDig ESG
 
-## 1. Visão Geral das Fontes de Dados
-O projeto **EducaDig ESG** utiliza dados reais coletados da web para monitorar o debate público e as iniciativas relacionadas à Educação de Qualidade e Inclusão Digital (**ODS 4 — Agenda 2030**).
+## 1. Fontes de Dados
+* **Notícias ESG / Educação (Web Scraping e API):** Manchetes e metadados coletados dinamicamente com Selenium a partir do Observatório do Terceiro Setor e armazenados em `data/raw/noticias_esg.csv`, com possibilidade de inclusão de novos registros via `POST /noticias` e upload/download de CSV na interface Streamlit.
+* **Dados Territoriais (API Pública do IBGE):** Consulta em tempo real de informações geográficas e demográficas para contextualização territorial no dashboard.
+* **Base Enriquecida (Processamento NLP):** Saída gerada pelo endpoint `POST /processar_lote` em `data/processed/noticias_classificadas.csv`, adicionando polaridade (`POS`, `NEU`, `NEG`), interpretação associada ao ODS 4 e pontuação de confiança.
 
-* **Fonte Principal:** Portal *Observatório do Terceiro Setor* (`https://observatorio3setor.org.br/`).
-* **Método de Coleta:** Web scraping dinâmico automatizado via `Selenium` (`src/scraping_dynamic.py`), capaz de aguardar a renderização de elementos assíncronos em JavaScript.
-* **Armazenamento Persistente:** Os registros extraídos são estruturados com `pandas` e gravados em `data/raw/noticias_esg.csv` (codificação `UTF-8`), utilizando gerenciamento dinâmico de caminhos absolutos (`pathlib`) para garantir portabilidade entre ambientes.
+## 2. Preparação e Qualidade dos Dados
+* **Padronização e Limpeza:** Leitura com codificação UTF-8, tratamento de valores ausentes (`fillna("")`) e validação de campos de entrada via `Pydantic` (tamanho mínimo/máximo e tipos).
+* **Análise Textual:** Extração de tokens em letras minúsculas, remoção explícita de *stopwords* em português antes da contagem de frequência e da geração da nuvem de palavras, cálculo do Top 10 de termos e recorte complementar pela extensão das manchetes.
+* **Observações de Domínio:** Manchetes jornalísticas descritivas tendem a apresentar classificação neutra (`NEU`) no modelo de polaridade treinado em textos curtos de redes sociais, enquanto textos com carga avaliativa explícita tendem a se distribuir entre `POS` e `NEG`.
 
-## 2. Pré-processamento e Qualidade dos Dados
-Para transformar os textos brutos coletados em insumos analíticos e alimentadores de modelos de IA, foram aplicadas as seguintes etapas:
-
-* **Tratamento de Nulos e Padronização:** Remoção de espaços excedentes (`strip()`) e preenchimento preventivo de valores ausentes (`fillna("")`) na leitura da API e do dashboard.
-* **Mineração de Texto (NLP):** Filtragem personalizada de *stopwords* da língua portuguesa (artigos, preposições e conectivos) para isolar os termos de maior relevância semântica na geração da Nuvem de Palavras (`WordCloud`).
-* **Preparação para Inferência LLM:** Truncamento controlado de tokens (`max_length=512`) na camada da API para adequação à janela de contexto da arquitetura BERTweet sem comprometer a memória RAM local.
-
-## 3. Fluxo de Integração (Pipeline Completo)
-1. **Extração (`scraping_dynamic.py`):** Coleta as manchetes e conteúdos dinâmicos e salva em `data/raw/noticias_esg.csv`.
-2. **Serviço Backend (`src/api_fastapi.py`):** Expõe os dados via REST (`GET /noticias`), realiza classificação de polaridade (`POST /processar_texto`) e gerencia consultas contextuais (`POST /chat_esg`).
-3. **Orquestração (`Procfile`):** Inicializa simultaneamente o servidor Uvicorn (porta `8000`) e a interface Streamlit (porta `8501`).
-4. **Camada Visual (`main.py` e `app/pages/`):** Apresenta o panorama territorial, indicadores do ODS 4, nuvem de palavras, classificador de sentimentos e assistente conversacional em tempo real.
+## 3. Riscos e Limitações dos Dados
+* **Dependência de estrutura HTML externa:** Mudanças no layout do portal monitorado podem exigir ajustes nos seletores do scraper Selenium.
+* **Volume e viés da amostra:** O recorte coletado reflete o foco editorial da fonte raspada e o período da coleta, devendo ser interpretado como apoio exploratório e não como censo exaustivo.
