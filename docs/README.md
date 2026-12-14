@@ -99,18 +99,6 @@ O projeto prioriza a execução local completa porque combina Selenium/WebDriver
 
 Artefatos metodológicos e de governança estão disponíveis em `docs/project_charter.md`, `docs/data_summary_report.md`, `docs/llm_integration.md` e `docs/declaracao_uso_ia.md`.
 
----
-
-### 6. Fechamento no GitHub e Envio do PDF no Moodle
-
-1. **Verifique se não sobraram pastas duplicadas de versões antigas (`TP1`/`TP2`) na raiz** e rode o envio final:
-   ```powershell
-   git status
-   git add .
-   git commit -m "chore: finaliza artefatos TDSP, README e ajustes da entrega final do PB"
-   git push origin main
-   ```
-
 ## Declaração de Integridade Acadêmica e Uso de IA
 
 Em conformidade com as diretrizes do Projeto de Bloco, registra-se que ferramentas de Inteligência Artificial Generativa (**Google Gemini**) foram utilizadas como apoio técnico para pesquisa de modelos pré-treinados leves na Hugging Face, estruturação dos endpoints FastAPI/Pydantic, implementação da busca vetorial TF-IDF e revisão da documentação TDSP. Todo o código e os artefatos foram integrados, testados e validados localmente pelo autor.
